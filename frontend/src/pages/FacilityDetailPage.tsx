@@ -4,6 +4,7 @@ import { ClipboardPlus, MapPin, Star, Stethoscope } from "lucide-react";
 import { createBooking, DIRECTORY_PAGE_SIZE, getFacility, getFacilityImageUrl, getFacilityReviews, getFacilityServices, getServiceImageUrl, uploadBookingDocuments, type Booking, type Facility, type FacilityReviewSummary, type Service } from "../api/client";
 import { useAuth } from "../components/AuthContext";
 import SiteLayout from "../components/SiteLayout";
+import { buildDirectionsUrl } from "../utils/location";
 
 type FacilityService = Omit<Service, "facility_name" | "facility_city" | "facility_address" | "facility_phone">;
 type DetailTab = "services" | "overview" | "ratings";
@@ -139,9 +140,7 @@ export default function FacilityDetailPage() {
   const minimumAppointment = new Date(Date.now() - new Date().getTimezoneOffset() * 60_000)
     .toISOString()
     .slice(0, 16);
-  const directionsUrl = facility
-    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${facility.address}, ${facility.city}`)}`
-    : "";
+  const directionsUrl = facility ? buildDirectionsUrl(facility) : "";
 
   return <SiteLayout>
     <main className="content facility-detail">
@@ -182,11 +181,11 @@ export default function FacilityDetailPage() {
               <strong>₹{(service.fee_paise / 100).toFixed(2)}</strong>
             </li>)}</ul>{servicesHaveMore && <button className="secondary-button" disabled={loadingMoreServices} onClick={loadMoreServices}>{loadingMoreServices ? "Loading…" : "Load more services"}</button>}</> : <p>No services are listed for this center yet.</p>}
           </section>
-          <section className="booking-panel" id="book-appointment">
+          {(!user || user.role === "patient") && <section className="booking-panel" id="book-appointment">
             <h2>Book an appointment</h2>
             {!user ? <p><Link to="/login">Sign in or create an account</Link> to book at this center.</p> : booking ? <div className="booking-confirmation" role="status">
               <h3>Appointment request submitted</h3>
-              <p>Your request reference is <strong>#{booking.id}</strong>. The facility will review the request; a check-in code becomes available in My bookings only after it is confirmed.</p>
+              <p>Your appointment serial number is <strong>#{booking.id}</strong>. The facility will review the request; a check-in code becomes available in My bookings only after it is confirmed.</p>
               <p>Payment is due at the facility. Track the request in <Link to="/bookings">My bookings</Link>.</p>
               {selectedDocuments.length > 0 && (documentsUploaded
                 ? <p>{selectedDocuments.length} document{selectedDocuments.length === 1 ? "" : "s"} uploaded for this appointment.</p>
@@ -207,7 +206,7 @@ export default function FacilityDetailPage() {
               {bookingError && <p className="account-error" role="alert">{bookingError}</p>}
               <button className="primary-link" disabled={bookingLoading || Boolean(documentSelectionError)}>{bookingLoading ? "Submitting…" : "Request appointment"}</button>
             </form>}
-          </section>
+          </section>}
         </>}
 
         {detailTab === "overview" && <section className="facility-overview-panel">
