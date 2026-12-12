@@ -96,6 +96,8 @@ def test_doctor_slot_is_shared_across_service_categories_and_released_on_cancel(
                 json={**payload, "service_id": service_one_id},
                 headers=staff_headers,
             ).status_code == 403
+            assert client.get("/api/v1/bookings", headers=platform_admin_headers).status_code == 403
+            assert client.get("/api/v1/bookings", headers=staff_headers).status_code == 403
 
             first = client.post(
                 "/api/v1/bookings",

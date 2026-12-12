@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import {
   cancelBooking,
   createFacilityReview,
@@ -118,7 +118,7 @@ export default function MyBookingsPage() {
 
   useEffect(() => {
     let active = true;
-    if (!user) {
+    if (!user || user.role !== "patient") {
       setLoading(false);
       return () => { active = false; };
     }
@@ -150,6 +150,10 @@ export default function MyBookingsPage() {
     return () => { active = false; };
   }, [user]);
 
+  if (user && user.role !== "patient") {
+    return <Navigate to={user.role === "platform_admin" ? "/platform" : "/facility"} replace />;
+  }
+
   return <SiteLayout>
     <main className="directory-page content">
       <p className="eyebrow">YOUR APPOINTMENTS</p>
@@ -158,7 +162,7 @@ export default function MyBookingsPage() {
         : loading ? <p className="directory-meta" role="status">Loading your bookings…</p>
           : error ? <p className="notice" role="alert">{error}</p>
             : bookings.length ? <>{actionError && <p className="account-error" role="alert">{actionError}</p>}<div className="booking-list">{bookings.map((booking) => <article className="booking-list-card" key={booking.id}>
-              <div><span className="facility-type">REQUEST #{booking.id}</span><h2>{booking.service_name}</h2>{booking.provider_name && <p>{booking.provider_name}</p>}<p>{booking.facility_name}</p><p>{new Date(booking.appointment_at).toLocaleString()}</p>{booking.rejection_reason && <p>Reason: {booking.rejection_reason}</p>}</div>
+              <div><span className="facility-type">APPOINTMENT SERIAL #{booking.id}</span><h2>{booking.service_name}</h2>{booking.provider_name && <p>{booking.provider_name}</p>}<p>{booking.facility_name}</p><p>{new Date(booking.appointment_at).toLocaleString()}</p>{booking.rejection_reason && <p>Reason: {booking.rejection_reason}</p>}</div>
               <div>
                 <span className={`booking-status booking-status-${booking.status}`}>{booking.status.replaceAll("_", " ")}</span>
                 {booking.status === "confirmed" && <>

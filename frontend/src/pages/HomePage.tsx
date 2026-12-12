@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { getFacilities, type Facility } from "../api/client";
 import FacilityCard from "../components/FacilityCard";
 import SiteLayout from "../components/SiteLayout";
+import { addCurrentLocation, buildSearchUrl } from "../utils/location";
 
 const specialties = [
   { icon: Stethoscope, title: "General Medicine", subtitle: "MD" },
@@ -103,11 +104,7 @@ export default function HomePage() {
   }, [facilities.length]);
 
   function search(query: string) {
-    const params = new URLSearchParams();
-    if (query.trim()) params.set("search", query.trim());
-    if (city.trim()) params.set("city", city.trim());
-    const queryString = params.toString();
-    navigate(`/search${queryString ? `?${queryString}` : ""}`);
+    navigate(buildSearchUrl(query, city, searchParams.toString()));
   }
 
   return <SiteLayout>
@@ -127,12 +124,12 @@ export default function HomePage() {
     </section>
     <main className="content">
       <section className="section">
-        <div className="section-heading"><div><p className="eyebrow">FIND THE RIGHT CARE</p><h2>Browse by Doctor Category</h2></div><Link className="text-button" to="/doctors">View all <ChevronRight size={17} /></Link></div>
-        <div className="category-grid">{specialties.map(({ icon: Icon, title, subtitle }) => <Link className="category-card" key={title} to={`/doctors?search=${encodeURIComponent(title)}`}><span className="category-icon"><Icon size={29} /></span><b>{subtitle}</b><span>{title}</span></Link>)}</div>
+        <div className="section-heading"><div><p className="eyebrow">FIND THE RIGHT CARE</p><h2>Browse by Doctor Category</h2></div><Link className="text-button" to={addCurrentLocation("/doctors", searchParams.toString())}>View all <ChevronRight size={17} /></Link></div>
+        <div className="category-grid">{specialties.map(({ icon: Icon, title, subtitle }) => <Link className="category-card" key={title} to={addCurrentLocation(`/doctors?search=${encodeURIComponent(title)}`, searchParams.toString())}><span className="category-icon"><Icon size={29} /></span><b>{subtitle}</b><span>{title}</span></Link>)}</div>
       </section>
       <section className="section">
-        <div className="section-heading"><div><p className="eyebrow">TESTS & IMAGING</p><h2>Diagnostics & Scans by Category</h2></div><Link className="text-button" to="/diagnostics">View all <ChevronRight size={17} /></Link></div>
-        <div className="category-grid">{diagnostics.map(({ icon: Icon, title }) => <Link className="category-card diagnostic-card" key={title} to={`/diagnostics?search=${encodeURIComponent(title)}`}><span className="category-icon"><Icon size={29} /></span><b>{title}</b><span>Explore services</span></Link>)}</div>
+        <div className="section-heading"><div><p className="eyebrow">TESTS & IMAGING</p><h2>Diagnostics & Scans by Category</h2></div><Link className="text-button" to={addCurrentLocation("/diagnostics", searchParams.toString())}>View all <ChevronRight size={17} /></Link></div>
+        <div className="category-grid">{diagnostics.map(({ icon: Icon, title }) => <Link className="category-card diagnostic-card" key={title} to={addCurrentLocation(`/diagnostics?search=${encodeURIComponent(title)}`, searchParams.toString())}><span className="category-icon"><Icon size={29} /></span><b>{title}</b><span>Explore services</span></Link>)}</div>
       </section>
       <section className="partner-section" id="hospitals">
         <div className="section-heading"><div><p className="eyebrow">HEALTHCARE AROUND YOU</p><h2>Partner Centers {city ? `in ${city}` : "Near You"}</h2></div><span className="partner-count">{facilities.length}{facilitiesHaveMore ? "+" : ""} {facilities.length === 1 ? "center" : "centers"}</span></div>
@@ -146,7 +143,7 @@ export default function HomePage() {
           <button type="button" className="carousel-arrow carousel-arrow-right" aria-label="Show more centers" disabled={!canScrollRight} onClick={() => scrollFacilities(1)}><ArrowRight size={20} /></button>
         </div>}
         {!facilities.length && !error && <div className="empty-state"><ClipboardPlus size={30} /><b>No partner centers found yet</b><span>Centers will appear here when added by facility staff and approved.</span></div>}
-        {facilities.length > 0 && <p className="directory-more"><Link to="/hospitals">Browse all partner centers <ChevronRight size={17} /></Link></p>}
+        {facilities.length > 0 && <p className="directory-more"><Link to={addCurrentLocation("/hospitals", searchParams.toString())}>Browse all partner centers <ChevronRight size={17} /></Link></p>}
       </section>
       <section className="assistant-banner" id="assistant"><div className="assistant-icon"><HeartPulse size={29} /></div><div><p className="eyebrow">HERE TO HELP</p><h2>Not sure where to start?</h2><p>Our care navigator can help you explore services and navigate GetTogether.</p></div><Link to="/assistant" className="assistant-action">Ask the assistant <ArrowRight size={17} /></Link></section>
       <div id="about" className="about-note"><h2>Care is better together.</h2><p>Find trusted healthcare services and providers in one place.</p></div>

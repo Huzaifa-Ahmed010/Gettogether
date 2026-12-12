@@ -302,6 +302,8 @@ def list_my_bookings(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
+    if user.role != "patient":
+        raise HTTPException(403, "Patient access is required to view your appointment requests")
     rows = (
         db.query(Booking, Facility.name, Service.name, Service.provider_name)
         .join(Facility, Booking.facility_id == Facility.id)

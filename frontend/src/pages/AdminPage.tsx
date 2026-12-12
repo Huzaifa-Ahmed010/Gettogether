@@ -813,6 +813,7 @@ export default function AdminPage() {
         <div className="admin-item-list">
           {bookings.map((booking) => <article className="admin-item admin-booking" key={booking.id}>
             <div className="admin-item-heading"><div><h3>{booking.service_name}</h3>{booking.provider_name && <p>{booking.provider_name}</p>}<span className={`admin-status ${booking.status}`}>{booking.status}</span></div><b>{booking.facility_name}</b></div>
+            <p className="appointment-serial">Appointment serial #{booking.id}</p>
             <p>{booking.patient_name} · {booking.patient_email_masked}</p>
             <p>{formatAppointment(booking.appointment_at)}</p>
             {booking.rejection_reason && <p>Rejection reason: {booking.rejection_reason}</p>}
